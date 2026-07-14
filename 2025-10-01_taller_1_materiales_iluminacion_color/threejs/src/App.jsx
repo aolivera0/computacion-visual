@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { Canvas, useThree, extend, useFrame } from '@react-three/fiber'
 import { OrbitControls, useGLTF, shaderMaterial, useTexture } from '@react-three/drei'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, Suspense } from 'react'
+import ErrorBoundary from './ErrorBoundary'
 
 // ---------------------
 // Shader Procedural (damero + ruido)
@@ -299,29 +300,35 @@ export default function App() {
         </button>
       </div>
 
-      <Canvas shadows>
-        {/* Setup de cámaras (ahora sí) */}
-        <CameraSetup type={cameraType} />
+      {/* ErrorBoundary + Suspense: los assets (modelos/texturas) suspenden y
+          pueden fallar al cargar; sin esto el error se traga en silencio. */}
+      <ErrorBoundary>
+        <Canvas shadows>
+          {/* Setup de cámaras (ahora sí) */}
+          <CameraSetup type={cameraType} />
 
-        {/* Cámara animada (usa la cámara activa) */}
-        <CameraAnimada enabled={cameraAnim} />
+          {/* Cámara animada (usa la cámara activa) */}
+          <CameraAnimada enabled={cameraAnim} />
 
-        {/* Luces preset + sol animado */}
-        <EscenaLuces preset={preset} />
-        <LuzAnimada />
+          {/* Luces preset + sol animado */}
+          <EscenaLuces preset={preset} />
+          <LuzAnimada />
 
-        {/* Modelos: miModelo rotando + otros */}
-        <ModeloAnimado url="/modelos/miModelo.glb" scale={2.5} position={[-4, 0, 0]} />
-        <Modelo url="/modelos/ramen-yatai.glb" scale={0.5} position={[0, 0, 0]} />
-        <Modelo url="/modelos/oil_drums.glb" scale={2} position={[3, 0, -4]} />
+          <Suspense fallback={null}>
+            {/* Modelos: miModelo rotando + otros */}
+            <ModeloAnimado url="/modelos/miModelo.glb" scale={2.5} position={[-4, 0, 0]} />
+            <Modelo url="/modelos/ramen-yatai.glb" scale={0.5} position={[0, 0, 0]} />
+            <Modelo url="/modelos/oil_drums.glb" scale={2} position={[3, 0, -4]} />
 
-        {/* Suelo (alterna entre PBR y Procedural) */}
-        {soilType === "pbr" ? <SueloPBR /> : <SueloProcedural />}
+            {/* Suelo (alterna entre PBR y Procedural) */}
+            {soilType === "pbr" ? <SueloPBR /> : <SueloProcedural />}
+          </Suspense>
 
-        {/* OrbitControls: deshabilita mientras la cámara animada está ON */}
-        <OrbitControls enabled={!cameraAnim} />
+          {/* OrbitControls: deshabilita mientras la cámara animada está ON */}
+          <OrbitControls enabled={!cameraAnim} />
 
-      </Canvas>
+        </Canvas>
+      </ErrorBoundary>
     </div>
   )
 }
