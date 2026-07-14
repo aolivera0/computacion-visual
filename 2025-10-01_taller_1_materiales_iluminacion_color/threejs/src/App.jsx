@@ -1,7 +1,9 @@
 import * as THREE from 'three'
 import { Canvas, useThree, extend, useFrame } from '@react-three/fiber'
-import { OrbitControls, useGLTF, shaderMaterial, useTexture } from '@react-three/drei'
+import { OrbitControls, shaderMaterial, useTexture } from '@react-three/drei'
 import { useState, useRef, useEffect } from 'react'
+import Modelo from './three/Modelo'
+import EscenaLuces from './three/EscenaLuces'
 
 // ---------------------
 // Shader Procedural (damero + ruido)
@@ -138,33 +140,6 @@ function SueloProcedural() {
 }
 
 // ---------------------
-// Escena de luces (presets)
-// ---------------------
-function EscenaLuces({ preset = "day" }) {
-  if (preset === "day") {
-    return (
-      <>
-        <directionalLight position={[5, 5, 5]} intensity={1.2} color={"#ffffff"} castShadow />
-        <directionalLight position={[-5, 2, 2]} intensity={0.6} color={"#a0c8ff"} />
-        <ambientLight intensity={0.4} />
-      </>
-    )
-  }
-
-  if (preset === "sunset") {
-    return (
-      <>
-        <directionalLight position={[5, 3, 3]} intensity={1.0} color={"#ffb347"} castShadow />
-        <directionalLight position={[-5, 2, 2]} intensity={0.5} color={"#4a90e2"} />
-        <ambientLight intensity={0.7} color={"#ffe5b4"} />
-      </>
-    )
-  }
-
-  return null
-}
-
-// ---------------------
 // Luz animada (sol móvil)
 // ---------------------
 function LuzAnimada() {
@@ -248,30 +223,6 @@ function CameraAnimada({ enabled }) {
 }
 
 // ---------------------
-// Modelo animado: miModelo.glb (rotando)
-// ---------------------
-function ModeloAnimado({ url, scale = 1, position = [0, 0, 0] }) {
-  const { scene } = useGLTF(url)
-  const ref = useRef()
-
-  useFrame((state, delta) => {
-    if (ref.current) {
-      ref.current.rotation.y += delta * 0.5
-    }
-  })
-
-  return <primitive ref={ref} object={scene} scale={scale} position={position} />
-}
-
-// ---------------------
-// Modelo estático
-// ---------------------
-function Modelo({ url, scale = 1, position = [0, 0, 0] }) {
-  const { scene } = useGLTF(url)
-  return <primitive object={scene} scale={scale} position={position} />
-}
-
-// ---------------------
 // App principal
 // ---------------------
 export default function App() {
@@ -311,7 +262,7 @@ export default function App() {
         <LuzAnimada />
 
         {/* Modelos: miModelo rotando + otros */}
-        <ModeloAnimado url="/modelos/miModelo.glb" scale={2.5} position={[-4, 0, 0]} />
+        <Modelo url="/modelos/miModelo.glb" scale={2.5} position={[-4, 0, 0]} spin={0.5} />
         <Modelo url="/modelos/ramen-yatai.glb" scale={0.5} position={[0, 0, 0]} />
         <Modelo url="/modelos/oil_drums.glb" scale={2} position={[3, 0, -4]} />
 
